@@ -44,7 +44,7 @@ describe('GET /api/v1/custom-dishes/:id/label', () => {
             .set('Authorization', authorization)
             .query(labelDates);
 
-        expect(response.status).toBe(400);
+        expect(response.status).toBe(422);
         expect(response.headers['content-type']).toMatch(/^application\/json\b/);
         expect(response.body).toEqual({
             error: 'ValidationError',
