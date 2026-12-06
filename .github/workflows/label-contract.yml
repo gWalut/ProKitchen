@@ -1,0 +1,26 @@
+name: PDF label contract
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  label-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: Back/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix Back --no-audit --no-fund
+      - name: Test PDF label contract
+        run: npm test -- --runTestsByPath tests/integration/endpoints/label.integration.test.js
+      - name: Check API startup
+        run: npm run check
