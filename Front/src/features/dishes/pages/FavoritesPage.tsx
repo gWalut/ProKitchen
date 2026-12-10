@@ -8,6 +8,8 @@ export const FavoritesPage = () => {
     const [dishes, setDishes] = useState<CustomDish[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [search, setSearch] = useState('');
+    const filteredDishes = dishes.filter(dish => `${dish.name} ${dish.description || ''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
 
     // Загрузка избранных блюд при монтировании
     useEffect(() => {
@@ -61,6 +63,8 @@ export const FavoritesPage = () => {
                     <div className="w-32"></div>
                 </div>
 
+                <input aria-label="Поиск блюда" placeholder="Поиск блюда" value={search} onChange={(event) => setSearch(event.target.value)} className="w-full mb-4 rounded-xl border-2 border-gray-300 px-4 py-3 text-gray-900" />
+
                 {isLoading ? (
                     <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 p-12 text-center">
                         <div className="text-6xl mb-4 animate-pulse">⭐</div>
@@ -75,9 +79,9 @@ export const FavoritesPage = () => {
                             Попробовать снова
                         </Button>
                     </div>
-                ) : dishes.length > 0 ? (
+                ) : filteredDishes.length > 0 ? (
                     <div className="space-y-4">
-                        {dishes.map((dish) => (
+                        {filteredDishes.map((dish) => (
                             <div key={dish.id} className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-6 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="flex-1">
@@ -127,7 +131,7 @@ export const FavoritesPage = () => {
                 ) : (
                     <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 p-12 text-center">
                         <div className="text-6xl mb-4">⭐</div>
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Нет избранных блюд</h3>
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">{search.trim() ? "Блюда не найдены" : "Нет избранных блюд"}</h3>
                         <p className="text-gray-600 dark:text-gray-400 mb-6">Добавьте первое в калькуляторе себестоимости</p>
                         <Button onClick={() => navigate('/calc')} variant="primary">
                             📊 Перейти в калькулятор

@@ -25,8 +25,10 @@ export const ProtectedRoute = ({
     redirectTo = '/login',
     forbiddenRedirect = '/main'
 }: ProtectedRouteProps) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
     const { canAccess } = useRole();
+
+    if (loading) return <div>Загрузка...</div>;
 
     // Проверка аутентификации
     if (!isAuthenticated) {

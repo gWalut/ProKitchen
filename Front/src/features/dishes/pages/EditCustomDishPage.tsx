@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/shared/components/Button';
 import { Input } from '@/shared/components/Input';
@@ -82,6 +82,10 @@ export const EditCustomDishPage = () => {
             return;
         }
 
+        if (!Number.isInteger(portions) || portions < 1 || ingredients.some(ing => !ing.name.trim() || !Number.isFinite(ing.weight) || ing.weight < 0 || !Number.isFinite(ing.pricePerUnit) || ing.pricePerUnit < 0)) {
+            alert('Проверьте состав и количество порций');
+            return;
+        }
         if (!id) return;
 
         try {
@@ -177,7 +181,7 @@ export const EditCustomDishPage = () => {
                                 type="number"
                                 min="1"
                                 value={portions}
-                                onChange={(e) => setPortions(Number(e.target.value) || 1)}
+                                onChange={(e) => setPortions(Number(e.target.value))}
                             />
                         </div>
                     </div>

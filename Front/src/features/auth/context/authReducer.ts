@@ -1,4 +1,4 @@
-﻿import { User } from '@/shared/types/api';
+import { User } from '@/shared/types/api';
 
 export interface AuthState {
     user: User | null;
@@ -8,6 +8,7 @@ export interface AuthState {
 }
 
 export type AuthAction =
+    | { type: 'AUTH_READY' }
     | { type: 'AUTH_START' }
     | { type: 'AUTH_SUCCESS'; payload: { user: User } }
     | { type: 'AUTH_FAILURE'; payload?: string }
@@ -15,11 +16,13 @@ export type AuthAction =
 
 export const initialState: AuthState = {
     user: null,
-    loading: false,
+    loading: true,
     error: null,
     isAuthenticated: false
 }; export const authReducer = (state: AuthState, action: AuthAction): AuthState => {
     switch (action.type) {
+        case 'AUTH_READY':
+            return { ...state, loading: false };
         case 'AUTH_START':
             return {
                 ...state,
@@ -43,7 +46,7 @@ export const initialState: AuthState = {
                 isAuthenticated: false
             };
         case 'AUTH_LOGOUT':
-            return initialState;
+            return { ...initialState, loading: false };
         default:
             return state;
     }

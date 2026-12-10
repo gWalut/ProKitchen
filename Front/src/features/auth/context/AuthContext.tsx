@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useReducer, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useReducer, ReactNode, useEffect } from 'react';
 import { authReducer, initialState, AuthState } from './authReducer';
 import { api, ApiClient } from '@/api/client';
 import { LoginRequest, RegisterRequest } from '@/shared/types/api';
@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         localStorage.removeItem('guestMode');
 
                         // Парсим JWT токен чтобы получить данные пользователя
-                        const payload = JSON.parse(atob(token.split('.')[1]));
+                        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
                         dispatch({
                             type: 'AUTH_SUCCESS',
                             payload: {
@@ -46,8 +46,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     console.warn('Failed to parse token:', error);
                 }
             }
-            // Токенов нет или не удалось распарсить
-            // Не вызываем AUTH_FAILURE, просто оставляем как есть
+            dispatch({ type: 'AUTH_READY' });
         };
 
         initializeAuth();

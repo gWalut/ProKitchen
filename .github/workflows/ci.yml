@@ -22,8 +22,8 @@ jobs:
             Back/package-lock.json
             Front/package-lock.json
       - run: npm run setup
-      - run: npm test
-      - run: npm --prefix Front test -- --runInBand src/tests/costs.test.ts
+      - run: docker compose config --quiet
+      - run: docker compose run --build --rm -T tests
       - run: npm run check
       - run: npm run build
       - name: Check combined startup
