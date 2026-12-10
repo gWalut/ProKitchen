@@ -2,6 +2,17 @@ const customDishesModel = require('./custom-dishes.model');
 const pdfService = require('../../shared/services/pdf.service');
 const { ValidationError } = require('../../shared/utils/errors');
 
+function validatedCosts(ingredients, portions, suppliedTotal, suppliedPerPortion) {
+    const total = ingredients.reduce((sum, item) => sum + item.weight * item.pricePerUnit, 0);
+    const perPortion = total / portions;
+    if (!Number.isFinite(total) || !Number.isFinite(perPortion) ||
+        (suppliedTotal !== undefined && Math.abs(suppliedTotal - total) > 0.005) ||
+        (suppliedPerPortion !== undefined && Math.abs(suppliedPerPortion - perPortion) > 0.005)) {
+        throw new ValidationError('Стоимость не соответствует составу');
+    }
+    return { total_cost: total, cost_per_portion: perPortion };
+}
+
 /**
  * Контроллер для управления пользовательскими блюдами из калькулятора себестоимости
  */
@@ -70,9 +81,7 @@ class CustomDishesController {
                 throw new ValidationError('Name and ingredients are required');
             }
 
-            if (!cost_per_portion || !total_cost) {
-                throw new ValidationError('Cost per portion and total cost are required');
-            }
+            const costs = validatedCosts(ingredients, portions, total_cost, cost_per_portion);
 
             // Создаем блюдо
             const dish = await customDishesModel.create({
@@ -81,8 +90,7 @@ class CustomDishesController {
                 description: description || '',
                 portions: portions || 1,
                 ingredients,
-                cost_per_portion,
-                total_cost
+                ...costs
             });
 
             res.status(201).json({
@@ -113,14 +121,16 @@ class CustomDishesController {
                 });
             }
 
+            const costs = validatedCosts(ingredients ?? existingDish.ingredients,
+                portions ?? existingDish.portions, total_cost, cost_per_portion);
+
             // Обновляем
             const updatedDish = await customDishesModel.update(id, {
                 name,
                 description,
                 portions,
                 ingredients,
-                cost_per_portion,
-                total_cost
+                ...costs
             });
 
             res.json({

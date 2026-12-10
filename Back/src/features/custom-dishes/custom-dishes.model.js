@@ -28,7 +28,7 @@ class CustomDishesModel extends BaseModel {
             throw new ValidationError('Missing required fields: user_id, name, ingredients');
         }
 
-        if (!cost_per_portion || !total_cost) {
+        if (cost_per_portion == null || total_cost == null) {
             throw new ValidationError('Missing required fields: cost_per_portion, total_cost');
         }
 

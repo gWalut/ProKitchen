@@ -248,7 +248,7 @@ export const CalcPage = () => {
             setTotalCost(costs.total);
         } catch {
             setCalculated(false);
-            alert('Добавьте состав с корректными неотрицательными значениями и укажите целое число порций не меньше 1');
+            alert('Проверьте количество, цену и число порций');
             return;
         }
         setCalculated(true);
