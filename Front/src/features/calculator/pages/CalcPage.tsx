@@ -1,9 +1,10 @@
-﻿import { useState, lazy, Suspense } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/Button';
 import { Input } from '@/shared/components/Input';
 import { customDishesApi } from '@/api/endpoints';
 import { useSEO } from '@/shared/hooks/useSEO';
+import { calculateCosts } from '../costs';
 
 // Lazy-load — загружается только когда пользователь видит результат
 const NutritionWidget = lazy(() => import('../components/NutritionWidget'));
@@ -204,6 +205,7 @@ export const CalcPage = () => {
             pricePerUnit: newIngredient.pricePerUnit
         };
 
+        setCalculated(false);
         setIngredients([...ingredients, ingredient]);
         setNewIngredient({ name: '', weight: 0, pricePerUnit: 0, unit: 'г' });
         setShowAddForm(false);
@@ -217,6 +219,7 @@ export const CalcPage = () => {
             unit: product.unit,
             pricePerUnit: product.pricePerUnit
         };
+        setCalculated(false);
         setIngredients([...ingredients, ingredient]);
         setNutritionTarget(product.name);
         setShowAddForm(false);
@@ -224,22 +227,13 @@ export const CalcPage = () => {
     };
 
     const removeIngredient = (id: number) => {
+        setCalculated(false);
         setIngredients(ingredients.filter(ing => ing.id !== id));
     };
 
     const updateIngredient = (id: number, field: keyof Ingredient, value: string | number) => {
         setIngredients(ingredients.map(ing => ing.id === id ? { ...ing, [field]: value } : ing));
-        if (calculated) {
-            setTimeout(() => {
-                const updatedIngredients = ingredients.map(ing => ing.id === id ? { ...ing, [field]: value } : ing);
-                const baseCost = updatedIngredients.reduce((sum, ing) => sum + (ing.pricePerUnit * ing.weight), 0);
-                const perPortion = baseCost / portions;
-                const total = perPortion * portions;
-
-                setCostPerPortion(perPortion);
-                setTotalCost(total);
-            }, 0);
-        }
+        setCalculated(false);
     };
 
     const calculate = () => {
@@ -248,27 +242,29 @@ export const CalcPage = () => {
             return;
         }
 
-        // Общая стоимость всех ингредиентов (базовая стоимость)
-        const baseCost = ingredients.reduce((sum, ing) => sum + (ing.pricePerUnit * ing.weight), 0);
-
-        // Стоимость за одну порцию
-        const perPortion = baseCost / portions;
-
-        // Итоговая стоимость = стоимость за порцию * количество порций
-        const total = perPortion * portions;
-
-        setCostPerPortion(perPortion);
-        setTotalCost(total);
+        try {
+            const costs = calculateCosts(ingredients, portions);
+            setCostPerPortion(costs.perPortion);
+            setTotalCost(costs.total);
+        } catch {
+            setCalculated(false);
+            alert('Добавьте состав с корректными неотрицательными значениями и укажите целое число порций не меньше 1');
+            return;
+        }
         setCalculated(true);
     };
 
     // Функция для обновления количества порций
     const handlePortionsChange = (newPortions: number) => {
-        const validPortions = newPortions > 0 ? newPortions : 1;
-        setPortions(validPortions);
-
-        if (calculated && costPerPortion > 0) {
-            setTotalCost(costPerPortion * validPortions);
+        setPortions(newPortions);
+        if (calculated) {
+            try {
+                const costs = calculateCosts(ingredients, newPortions);
+                setTotalCost(costs.total);
+                setCostPerPortion(costs.perPortion);
+            } catch {
+                setCalculated(false);
+            }
         }
     };
 
@@ -354,7 +350,7 @@ export const CalcPage = () => {
                                 type="number"
                                 min="1"
                                 value={portions}
-                                onChange={(e) => handlePortionsChange(Number(e.target.value) || 1)}
+                                onChange={(e) => handlePortionsChange(Number(e.target.value))}
                             />
                         </div>
                     </div>

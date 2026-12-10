@@ -23,6 +23,7 @@ jobs:
             Front/package-lock.json
       - run: npm run setup
       - run: npm test
+      - run: npm --prefix Front test -- --runInBand src/tests/costs.test.ts
       - run: npm run check
       - run: npm run build
       - name: Check combined startup
